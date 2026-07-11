@@ -1,0 +1,17 @@
+# Build de SCons / godot-cpp
+.cache/
+.sconsign.dblite
+.sconf_temp/
+*.os
+*.o
+*.obj
+
+# Artefactos del wrapper (los produce CI, no se versionan)
+project/bin/libeffectengine.*
+addons/effect_engine/bin/
+
+# Godot / SO
+.godot/
+.DS_Store
+compile_commands.json
+extension_api.json

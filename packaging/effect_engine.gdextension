@@ -1,0 +1,19 @@
+[configuration]
+entry_symbol = "example_library_init"
+compatibility_minimum = "4.1"
+reloadable = true
+
+[libraries]
+macos.debug            = "res://addons/effect_engine/bin/libeffectengine.macos.template_debug.framework"
+macos.release          = "res://addons/effect_engine/bin/libeffectengine.macos.template_release.framework"
+linux.debug.x86_64     = "res://addons/effect_engine/bin/libeffectengine.linux.template_debug.x86_64.so"
+linux.release.x86_64   = "res://addons/effect_engine/bin/libeffectengine.linux.template_release.x86_64.so"
+windows.debug.x86_64   = "res://addons/effect_engine/bin/libeffectengine.windows.template_debug.x86_64.dll"
+windows.release.x86_64 = "res://addons/effect_engine/bin/libeffectengine.windows.template_release.x86_64.dll"
+
+[dependencies]
+# Engine dependency copied alongside the wrapper on export (macOS ships it inside the framework).
+linux.debug.x86_64     = { "res://addons/effect_engine/bin/libeffect_engine_c.so" : "" }
+linux.release.x86_64   = { "res://addons/effect_engine/bin/libeffect_engine_c.so" : "" }
+windows.debug.x86_64   = { "res://addons/effect_engine/bin/effect_engine_c.dll" : "" }
+windows.release.x86_64 = { "res://addons/effect_engine/bin/effect_engine_c.dll" : "" }
