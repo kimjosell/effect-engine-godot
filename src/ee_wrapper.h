@@ -4,6 +4,7 @@
 #include <godot_cpp/variant/packed_string_array.hpp>
 #include <godot_cpp/variant/dictionary.hpp>
 #include <godot_cpp/variant/array.hpp>
+#include <vector>
 #include "../libs/effect_engine/effect_engine_c.h"
 
 using namespace godot;
