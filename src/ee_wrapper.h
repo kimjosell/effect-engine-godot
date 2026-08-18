@@ -14,7 +14,7 @@ static Dictionary ee_node_to_dict(const EERecipeNode *n) {
     Dictionary d;
     int kind = effect_engine_node_kind(n);
     if(kind < 0) return d;
-    d["kind"] = kind;                                   // 0 source / 1 mix / 2 alter
+    d["kind"] = kind;                                   // 0 source / 1 mix / 2 alter / 3 subtract
     d["id"]   = String(effect_engine_node_id(n));
     PackedInt32Array dims;
     int m = effect_engine_node_domain_count(n) * 3;
