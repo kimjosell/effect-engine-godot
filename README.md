@@ -61,17 +61,8 @@ Every node carries `kind`, `id` and `dimensions`; depending on the type:
 | `3` | subtract | `operation_id`, `time` | 2 |
 
 ```gdscript
-func _fill(item: TreeItem, node: Dictionary) -> void:
-    var label := node["id"] as String
-    match int(node["kind"]):
-        0: label = "🍃 %s [%s]" % [node["id"], node["tier"]]
-        1: label = "⚗️ mix:%s (t=%d)" % [node["operation_id"], int(node["time"])]
-        2: label = "✨ alter:%s" % node["alter_object_id"]
-        3: label = "➖ %s (t=%d)" % [node["operation_id"], int(node["time"])]
-    item.set_text(0, label)
-    item.set_text(1, str(node["dimensions"]))
-    for child in node.get("children", []):
-        _fill($Tree.create_item(item), child)
+RecipeTree.fill($Tree, ing)                                        # default
+RecipeTree.fill($Tree, ing, func(i, n): i.set_text(0, n["id"]))    # display propio
 ```
 
 ## Building from source (optional)
