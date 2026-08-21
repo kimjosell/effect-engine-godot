@@ -67,6 +67,7 @@ jobs:
           cp -R artifacts/bin-windows/. addons/effect_engine/bin/ || true
           rm -f addons/effect_engine/bin/effectEngine.gdextension*   # descarta el .gdextension de desarrollo
           cp packaging/effect_engine.gdextension addons/effect_engine/effect_engine.gdextension
+          cp packaging/recipe_tree.gd addons/effect_engine/recipe_tree.gd
           cp -R data addons/effect_engine/data || true
           zip -r "effect_engine-${{ github.ref_name }}.zip" addons
 

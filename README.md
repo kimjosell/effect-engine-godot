@@ -1,19 +1,18 @@
-# Effect Engine — GDExtension para Godot 4
+# Effect Engine — GDExtension for Godot 4
 
-Motor de alquimia para Godot 4.1+: mezcla ingredientes, altéralos, craftea
-efectos e inspecciona el **árbol binario de recetas**. Escrito en C++ como
-GDExtension.
+Alchemy engine for Godot 4.1+: mix ingredients, subtract and alter them, craft
+effects, and inspect the **recipe tree**. Written in C++ as a GDExtension.
 
-**Plataformas:** macOS (universal), Linux x86_64, Windows x86_64.
+**Platforms:** macOS (universal), Linux x86_64, Windows x86_64.
 
-## Instalación
+## Installation
 
-1. Descarga el `.zip` de la última [Release](../../releases).
-2. Copia la carpeta `addons/effect_engine/` dentro de tu proyecto de Godot.
-3. Reinicia Godot. Las clases `EffectEngineGD`, `EEIngredientRef` y
-   `EECraftedRef` ya están disponibles en GDScript. No hay que compilar nada.
+1. Download the `.zip` from the latest [Release](../../releases).
+2. Copy the `addons/effect_engine/` folder into your Godot project.
+3. Restart Godot. The `EffectEngineGD`, `EEIngredientRef` and `EECraftedRef`
+   classes are now available in GDScript. Nothing to compile.
 
-## Uso rápido
+## Quick start
 
 ```gdscript
 var engine = EffectEngineGD.new()
@@ -21,20 +20,27 @@ var path = ProjectSettings.globalize_path("res://addons/effect_engine/data/tea_a
 if not engine.load(path):
     push_error(engine.last_error()); return
 
-var a = engine.get_source("chamomile", "standard")
-var b = engine.get_source("chamomile", "standard")
-var brew = engine.mix(a, b, "infuse", 30)     # EEIngredientRef
-var potion = engine.craft(brew)               # EECraftedRef
-print(potion.get_effect_id())                 # "" = efecto nulo
-print(potion.get_active_domains())            # { domain: distancia }
+var a = engine.get_source("sage", "standard")
+var b = engine.get_source("basil", "standard")
+var ingredients = [a, b]
+var brew = engine.mix(ingredients, "add", 30)  # EEIngredientRef
+var potion = engine.craft(brew)                # EECraftedRef
+print(potion.get_effect_id())                  # "" = null effect
+print(potion.get_active_domains())             # { domain: distance }
 ```
+
+Source ids, tiers and operation ids all come from your config file. The bundled
+`tea_alchemist_config-v1.0.0.json` ships the sources `basil`, `rosemary`, `sage`
+and `bay` (tier `standard`) and the operations `add`, `subtract`, `multiply` and
+`alter`.
 
 ### API
 
 **`EffectEngineGD`**
 - `load(path) -> bool` · `last_error() -> String`
 - `get_source(id, tier) -> EEIngredientRef`
-- `mix(a, b, op, brew_time) -> EEIngredientRef`
+- `mix(ingredients, op, brew_time) -> EEIngredientRef`
+- `subtract(base, subtractor, brew_time) -> EEIngredientRef`
 - `alter(target, alter_id) -> EEIngredientRef`
 - `craft(mysterious) -> EECraftedRef`
 - `get_alter_object(id) -> Dictionary` · `list_alter_objects() -> PackedStringArray`
@@ -42,43 +48,36 @@ print(potion.get_active_domains())            # { domain: distancia }
 **`EEIngredientRef`** · `get_dimensions() -> PackedInt32Array` · `get_recipe_tree() -> Dictionary`
 **`EECraftedRef`** · `get_effect_id()` · `get_active_domains()` · `get_recipe_tree()`
 
-### Árbol de recetas
+### Recipe tree
 
-`get_recipe_tree()` devuelve un `Dictionary` anidado con la historia del objeto.
-Cada nodo trae `kind`, `id`, `dimensions`; según el tipo:
+`get_recipe_tree()` returns a nested `Dictionary` with the object's history.
+Every node carries `kind`, `id` and `dimensions`; depending on the type:
 
-| `kind` | Tipo | Claves extra | Hijos |
+| `kind` | Type | Extra keys | Children |
 |---|---|---|---|
-| `0` | source (hoja) | `tier` | — |
-| `1` | mix (binario) | `operation_id`, `time` | 2 |
-| `2` | alter (unario) | `operation_id`, `alter_object_id` | 1 |
+| `0` | source (leaf) | `tier` | — |
+| `1` | mix | `operation_id`, `time` | N |
+| `2` | alter | `operation_id`, `alter_object_id` | 1 |
+| `3` | subtract | `operation_id`, `time` | 2 |
 
 ```gdscript
-func _fill(item: TreeItem, node: Dictionary) -> void:
-    var label := node["id"] as String
-    match int(node["kind"]):
-        0: label = "🍃 %s [%s]" % [node["id"], node["tier"]]
-        1: label = "⚗️ mix:%s (t=%d)" % [node["operation_id"], int(node["time"])]
-        2: label = "✨ alter:%s" % node["alter_object_id"]
-    item.set_text(0, label)
-    item.set_text(1, str(node["dimensions"]))
-    for child in node.get("children", []):
-        _fill($Tree.create_item(item), child)
+RecipeTree.fill($Tree, ing)                                        # default
+RecipeTree.fill($Tree, ing, func(i, n): i.set_text(0, n["id"]))    # display propio
 ```
 
-## Compilar desde el fuente (opcional)
+## Building from source (optional)
 
-Solo si quieres modificar la extensión. Los usuarios normales no lo necesitan.
+Only if you want to modify the extension. Regular users don't need this.
 
 ```sh
-git clone --recursive <url-del-repo>
+git clone --recursive <repo-url>
 cd effect-engine-godot
-scons                       # compila para tu plataforma → project/bin/
+scons                       # builds for your platform → project/bin/
 ```
 
-CI (`.github/workflows/release.yml`) compila las 3 plataformas y publica el zip
-en cada tag `v*`.
+CI (`.github/workflows/release.yml`) builds all 3 platforms and publishes the
+zip on every `v*` tag.
 
-## Licencia
+## License
 
-MIT — ver [LICENSE](LICENSE).
+MIT — see [LICENSE](LICENSE).

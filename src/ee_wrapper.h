@@ -4,6 +4,7 @@
 #include <godot_cpp/variant/packed_string_array.hpp>
 #include <godot_cpp/variant/dictionary.hpp>
 #include <godot_cpp/variant/array.hpp>
+#include <vector>
 #include "../libs/effect_engine/effect_engine_c.h"
 
 using namespace godot;
@@ -12,7 +13,8 @@ using namespace godot;
 static Dictionary ee_node_to_dict(const EERecipeNode *n) {
     Dictionary d;
     int kind = effect_engine_node_kind(n);
-    d["kind"] = kind;                                   // 0 source / 1 mix / 2 alter
+    if(kind < 0) return d;
+    d["kind"] = kind;                                   // 0 source / 1 mix / 2 alter / 3 subtract
     d["id"]   = String(effect_engine_node_id(n));
     PackedInt32Array dims;
     int m = effect_engine_node_domain_count(n) * 3;
@@ -23,7 +25,7 @@ static Dictionary ee_node_to_dict(const EERecipeNode *n) {
         d["tier"] = String(effect_engine_node_tier(n));
     } else {                                            // MIX / ALTER
         d["operation_id"] = String(effect_engine_node_operation_id(n));
-        if (kind == 1) d["time"] = effect_engine_node_time(n);
+        if (kind == 1 || kind == 3) d["time"] = effect_engine_node_time(n);
         if (kind == 2) d["alter_object_id"] = String(effect_engine_node_alter_object_id(n));
         Array children;
         int c = effect_engine_node_child_count(n);
@@ -109,11 +111,25 @@ public:
         Ref<EEIngredientRef> r; r.instantiate(); r->handle = h;
         return r;
     }
-    Ref<EEIngredientRef> mix(const Ref<EEIngredientRef> &a, const Ref<EEIngredientRef> &b,
+    Ref<EEIngredientRef> mix(const TypedArray<EEIngredientRef> &ingredients,
                              const String &op, int brew_time) {
-        EEIngredient *h = effect_engine_mix(engine, a->handle, b->handle,
+        std::vector<const EEIngredient *> handles;
+        handles.reserve(ingredients.size());
+        for (int i = 0; i < ingredients.size(); i++){
+            Ref<EEIngredientRef> ing = ingredients[i];
+            if(ing.is_null()) return Ref<EEIngredientRef>();
+            handles.push_back(ing->handle);
+        }
+        EEIngredient *h = effect_engine_mix(engine, handles.data(), handles.size(),
                                             op.utf8().get_data(), brew_time);
         if (!h) return Ref<EEIngredientRef>();
+        Ref<EEIngredientRef> r; r.instantiate(); r->handle = h;
+        return r;
+    }
+
+    Ref<EEIngredientRef> subtract(const Ref<EEIngredientRef> &base, const Ref<EEIngredientRef> &subtractor,  int time){
+        EEIngredient *h = effect_engine_subtract(engine, base->handle, subtractor->handle, time);
+        if(!h) return Ref<EEIngredientRef>();
         Ref<EEIngredientRef> r; r.instantiate(); r->handle = h;
         return r;
     }
@@ -151,7 +167,8 @@ protected:
         ClassDB::bind_method(D_METHOD("load", "path"), &EffectEngineGD::load);
         ClassDB::bind_method(D_METHOD("last_error"), &EffectEngineGD::last_error);
         ClassDB::bind_method(D_METHOD("get_source", "id", "tier"), &EffectEngineGD::get_source);
-        ClassDB::bind_method(D_METHOD("mix", "a", "b", "op", "brew_time"), &EffectEngineGD::mix);
+        ClassDB::bind_method(D_METHOD("mix", "ingredients", "op", "brew_time"), &EffectEngineGD::mix);
+        ClassDB::bind_method(D_METHOD("subtract", "base", "subtractor", "time"), &EffectEngineGD::subtract);
         ClassDB::bind_method(D_METHOD("alter", "target", "alter_id"), &EffectEngineGD::alter);
         ClassDB::bind_method(D_METHOD("craft", "mysterious"), &EffectEngineGD::craft);
         ClassDB::bind_method(D_METHOD("get_alter_object", "id"), &EffectEngineGD::get_alter_object);
